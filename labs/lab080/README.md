@@ -81,7 +81,7 @@ Anatomy: `helm install` (action) `my-podinfo` (the release name you choose) `pod
 ```
 helm list
 helm status my-podinfo
-kubectl get all -l app.kubernetes.io/name=podinfo
+kubectl get all -l app.kubernetes.io/name=my-podinfo
 ```
 One command produced a Deployment, ReplicaSet, Pod(s), and a Service.
 
@@ -89,7 +89,7 @@ One command produced a Deployment, ReplicaSet, Pod(s), and a Service.
 Inline with `--set`:
 ```
 helm upgrade my-podinfo podinfo/podinfo --set replicaCount=3
-kubectl get pods -l app.kubernetes.io/name=podinfo
+kubectl get pods -l app.kubernetes.io/name=my-podinfo
 ```
 Or with a values file, the reproducible way:
 ```
