@@ -130,7 +130,7 @@ kubectl get pods -l app.kubernetes.io/name=my-podinfo
 ```
 helm get values my-podinfo          # user-supplied values
 helm get values my-podinfo --all    # values including defaults
-helm get manifest my-podinfo | head # exactly what was applied to the cluster
+helm get manifest my-podinfo        # exactly what was applied to the cluster
 ```
 
 ## 9. Uninstall
