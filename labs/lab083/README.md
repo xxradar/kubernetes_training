@@ -1,4 +1,4 @@
-# LAB083 - RBAC and ServiceAccounts (and how an external firewall integrates)
+# LAB083 - RBAC and ServiceAccounts
 
 **RBAC** (Role-Based Access Control) decides who may do what in the cluster. It has three moving parts:
 
