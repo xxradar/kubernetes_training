@@ -85,6 +85,11 @@ kubectl get all -l app.kubernetes.io/name=my-podinfo
 ```
 One command produced a Deployment, ReplicaSet, Pod(s), and a Service.
 
+> **`helm list` is namespaced, use `-A` to see everything.** Plain `helm list` only shows releases in the **current** namespace, so a chart installed elsewhere goes unnoticed. `helm list -A` (all namespaces) is the quick way to inventory **every** Helm release in the cluster, including platform components like Cilium, ingress controllers, or Prometheus that were installed with Helm.
+> ```
+> helm list -A
+> ```
+
 ## 5. Customize with values
 Inline with `--set`:
 ```
@@ -116,6 +121,17 @@ Every install/upgrade is a numbered **revision**:
 helm upgrade my-podinfo podinfo/podinfo --set replicaCount=4
 helm history my-podinfo
 ```
+
+### The same command upgrades cluster components
+This is not just for demo apps. Your cluster's **Cilium** was installed with Helm in LAB000 (`helm install cilium cilium/cilium ... -n kube-system`), so bumping its version is one `helm upgrade`. Confirm it is a Helm release, then move from 1.19.6 to 1.19.7:
+```
+helm list -n kube-system
+helm repo update cilium
+helm upgrade cilium cilium/cilium --version 1.19.7 -n kube-system --reuse-values
+kubectl -n kube-system rollout restart ds/cilium deploy/cilium-operator
+cilium status --wait
+```
+`--reuse-values` keeps every existing install setting (kube-proxy replacement, Hubble, and so on) and changes only the version. This is the everyday value of packaging with Helm: a controlled, repeatable, roll-back-able version bump instead of hand-editing manifests.
 
 ## 7. Rollback
 Roll back to an earlier revision (here revision 1):
