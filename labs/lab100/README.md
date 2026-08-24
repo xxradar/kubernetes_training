@@ -5,10 +5,16 @@ A practical toolbox for figuring out why a pod is unhappy or where traffic is go
 > Uses the `prod-nginx` workload from earlier labs; any pod works. Replace pod names with your own.
 
 ## Triage: describe first, it carries the events
-`kubectl describe` shows an object's current state and its recent **events** at the bottom, which usually name the problem outright.
+`kubectl describe` shows an object's current state and its recent **events** at the bottom, which usually name the problem outright. For just the events, `kubectl events` is cleaner than scraping `describe`:
 ```
 kubectl get po -n prod-nginx
-kubectl describe pod -n prod-nginx <pod> | sed -n '/Events:/,$p'
+kubectl describe pod -n prod-nginx <pod>
+kubectl events -n prod-nginx --for pod/<pod>
+```
+Or machine-readable, as JSON for `jq` (the fallback handles events whose time is in `eventTime`):
+```
+kubectl get events -n prod-nginx --field-selector involvedObject.name=<pod> -o json \
+  | jq -r '.items[] | [(.lastTimestamp // .eventTime), .type, .reason, .message] | @tsv'
 ```
 Common patterns and where to look next:
 

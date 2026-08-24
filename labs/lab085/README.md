@@ -20,9 +20,14 @@ Scope to one namespace and watch them live:
 ```
 kubectl get events -n prod-nginx --watch
 ```
-`kubectl describe` shows the events for a single object at the bottom, the first place to look when a pod is stuck:
+For the events of a single object, `kubectl events` filters and sorts them for you, cleaner than scraping `kubectl describe`:
 ```
-kubectl describe pod -n prod-nginx <pod> | sed -n '/Events:/,$p'
+kubectl events -n prod-nginx --for pod/<pod>
+```
+For scripting, query the Event objects as JSON and shape them with `jq` (some events carry their time in `eventTime` rather than `lastTimestamp`, hence the fallback):
+```
+kubectl get events -n prod-nginx --field-selector involvedObject.name=<pod> -o json \
+  | jq -r '.items[] | [(.lastTimestamp // .eventTime), .type, .reason, .message] | @tsv'
 ```
 **What to look for:** `Scheduled`, `Pulling`/`Pulled`, `Started`, and the bad ones, `FailedScheduling`, `BackOff`, `Unhealthy` (a failing probe), `OOMKilling`.
 
