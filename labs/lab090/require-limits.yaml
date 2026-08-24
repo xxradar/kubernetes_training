@@ -1,26 +1,27 @@
-# Validating policy: require CPU + memory limits on every container (LAB072 rule,
-# now enforced centrally). Starts in Audit (records violations in a PolicyReport,
-# does not block). Patch failureAction to Enforce to reject at admission.
-# failureAction is per-rule in Kyverno 1.11+.
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Validating policy (Kyverno CEL type): require CPU + memory limits on every
+# container (the LAB072 rule, enforced centrally).
+#
+# validationActions starts as [Audit] (records violations in a PolicyReport,
+# does not block). Change it to [Deny] to reject at admission.
+#
+# This is a Kyverno ValidatingPolicy, a superset of the Kubernetes built-in
+# ValidatingAdmissionPolicy, so the rule is a CEL expression. The older
+# ClusterPolicy (kyverno.io) YAML-pattern type is deprecated. Needs Kyverno 1.19+.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-limits
 spec:
-  rules:
-  - name: check-resource-limits
-    match:
-      any:
-      - resources:
-          kinds:
-          - Pod
-    validate:
-      failureAction: Audit
-      message: "CPU and memory limits are required on every container."
-      pattern:
-        spec:
-          containers:
-          - resources:
-              limits:
-                memory: "?*"
-                cpu: "?*"
+  validationActions:
+  - Audit
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["pods"]
+  validations:
+  - expression: >-
+      object.spec.containers.all(c, has(c.resources) && has(c.resources.limits)
+      && has(c.resources.limits.cpu) && has(c.resources.limits.memory))
+    message: "CPU and memory limits are required on every container."

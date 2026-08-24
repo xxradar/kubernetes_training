@@ -71,13 +71,22 @@ hubble observe -n prod-nginx --verdict DROPPED
 `--verdict DROPPED` is the fast way to confirm a NetworkPolicy is doing its job (or catch one blocking traffic you wanted). `cilium hubble ui` opens the service map in a browser.
 
 ## E. Audit logs (who called the API)
-The **audit log** records every request to the API server: the user/ServiceAccount, verb, resource, and response. It is the record you reach for after an incident ("who deleted that Deployment?"). It is configured on the **control plane** with an audit policy and a log backend; the LAB000 kind setup already enables API-server audit logging.
-
-On a kind cluster the API server runs as a static pod, so the log lives on the control-plane node:
+The **audit log** records every request to the API server: the user/ServiceAccount, verb, resource, and response. It is the record you reach for after an incident ("who deleted that Deployment?"). It is configured on the **control plane** with an audit policy plus a log path. The LAB000 kind setup already enables this, via the kube-apiserver `extraArgs` in the kind config:
 ```
-docker exec kind-control-plane sh -c 'ls -la /var/log/kubernetes/ 2>/dev/null; tail -n 5 /var/log/kubernetes/kube-apiserver-audit.log 2>/dev/null'
+extraArgs:
+  audit-policy-file: /etc/kubernetes/audit/policy.yaml
+  audit-log-path: /var/log/kubernetes/audit/audit.log
 ```
-Each line is a JSON event with `user.username`, `verb`, `objectRef` (resource/namespace/name), and `responseStatus`. On managed clusters you read the same data through the cloud's logging service (CloudWatch, Azure Monitor, Cloud Logging) rather than a file.
+The API server runs as a static pod on the control-plane node, so the log lives on that node's filesystem. Read the raw JSON events:
+```
+docker exec kind-control-plane tail -n 5 /var/log/kubernetes/audit/audit.log | jq
+```
+Each line is a JSON event with `user.username`, `verb`, `objectRef` (resource/namespace/name), and `responseStatus`. Filter it, for example the last few `delete` calls and who made them:
+```
+docker exec kind-control-plane tail -n 200 /var/log/kubernetes/audit/audit.log \
+  | jq -r 'select(.verb=="delete") | "\(.user.username)  \(.verb)  \(.objectRef.resource)/\(.objectRef.name)"'
+```
+On managed clusters you read the same data through the cloud's logging service (CloudWatch, Azure Monitor, Cloud Logging) rather than a file.
 
 ## Explore it yourself
 * Break a probe (LAB032) and watch the `Unhealthy` events appear with `kubectl get events -w`.

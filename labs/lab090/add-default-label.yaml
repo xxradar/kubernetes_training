@@ -1,21 +1,31 @@
-# Mutating policy: add team=default to any Pod that lacks a team label.
-# +(team) is an "add if absent" anchor: it never overwrites an existing value.
-# The same mechanism can inject a default securityContext, add sidecars, etc.
-# This is what PSA cannot do.
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Mutating policy (Kyverno CEL type): add team=default to any Pod that does not
+# already carry a team label. Mutation runs at ADMISSION, so it only affects
+# pods created AFTER the policy exists; it does not relabel existing pods.
+#
+# The CEL expression returns an empty Object{} when a team label is already set
+# (leave it alone), otherwise an Object that adds labels.team=default. The same
+# mechanism can inject a default securityContext, add sidecars, etc, which PSA
+# cannot do. This is a Kyverno MutatingPolicy (superset of the Kubernetes
+# MutatingAdmissionPolicy). Needs Kyverno 1.19+.
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
 metadata:
   name: add-default-label
 spec:
-  rules:
-  - name: add-team-label
-    match:
-      any:
-      - resources:
-          kinds:
-          - Pod
-    mutate:
-      patchStrategicMerge:
-        metadata:
-          labels:
-            +(team): "default"
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE"]
+      resources: ["pods"]
+  mutations:
+  - patchType: ApplyConfiguration
+    applyConfiguration:
+      expression: >
+        has(object.metadata.labels) && "team" in object.metadata.labels ?
+        Object{} :
+        Object{
+          metadata: Object.metadata{
+            labels: {"team": "default"}
+          }
+        }
