@@ -122,7 +122,7 @@ Roll back to an earlier revision (here revision 1):
 ```
 helm rollback my-podinfo 1
 helm history my-podinfo
-kubectl get pods -l app.kubernetes.io/name=podinfo
+kubectl get pods -l app.kubernetes.io/name=my-podinfo
 ```
 **Expected:** the pod count returns to the revision-1 state, and `helm history` records the rollback as a new revision. This is why teams package with Helm: one command reverts a bad deploy.
 
