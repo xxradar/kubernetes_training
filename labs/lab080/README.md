@@ -128,10 +128,13 @@ This is not just for demo apps. Your cluster's **Cilium** was installed with Hel
 helm list -n kube-system
 helm repo update cilium
 helm upgrade cilium cilium/cilium --version 1.19.7 -n kube-system --reuse-values
-kubectl -n kube-system rollout restart ds/cilium deploy/cilium-operator
 cilium status --wait
 ```
-`--reuse-values` keeps every existing install setting (kube-proxy replacement, Hubble, and so on) and changes only the version. This is the everyday value of packaging with Helm: a controlled, repeatable, roll-back-able version bump instead of hand-editing manifests.
+`--reuse-values` keeps every existing install setting (kube-proxy replacement, Hubble, and so on) and changes only the version. The version bump changes the image tag in the `cilium` DaemonSet and `cilium-operator` Deployment, both `RollingUpdate`, so **Kubernetes rolls the pods automatically**. `helm upgrade` applies the new manifest, it does not restart anything itself; the pod-template change is what triggers the rollout. `cilium status --wait` is just a verification step that blocks until Cilium reports healthy.
+
+> You only need an explicit `kubectl -n kube-system rollout restart ds/cilium deploy/cilium-operator` when an upgrade changes config that does **not** alter the pod template (for example a ConfigMap the pods read without a checksum annotation). A version bump is not that case.
+
+This is the everyday value of packaging with Helm: a controlled, repeatable, roll-back-able version bump instead of hand-editing manifests.
 
 ## 7. Rollback
 Roll back to an earlier revision (here revision 1):
