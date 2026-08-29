@@ -11,3 +11,13 @@
   - Use this image as "our app" across the labs instead of `nginx`.
   - Rework LAB032 (probes) on top of it: drop the `/healthz` file and `/tmp/alive` file tricks and drive the probes through the app's real endpoints and toggle. Makes the probe demos cleaner and sequential.
   - Build it at the **end of the training**, so we fold in all the gotchas we hit along the way.
+
+## Future topics (from Summer Camp 2026 feedback)
+Feedback was strongly positive (8/8 "very satisfied", format 5/5). Most-requested additions, roughly by demand:
+- [ ] **AI on Kubernetes** (requested most): running AI/LLM workloads on k8s and the security angles; tie in FortiAIGate.
+- [ ] **Fortinet deep-dive**: grow LAB083 into a session, SDN/Fabric Connector in depth, noSNAT mode, and stitching k8s audit/logs into FortiSIEM (Adv agent / UEBA / parsers).
+- [ ] **GitOps + CI/CD** (~1h): Argo CD / Flux and the code -> image -> deploy flow (pairs with the custom-app TODO above and LAB080/LAB090).
+- [ ] **Public cloud differences**: short module on how EKS / AKS / GKE differ from vanilla k8s (builds on the LAB000 terraform labs).
+- [ ] **Optional capstone**: a short CKS-style challenge to tie the security labs together.
+
+Pacing (several attendees): it got hard to keep up after session 3. Consider grouping labs by level (beginner / medium / advanced) and/or two back-to-back sessions per level with a review gap, and keep the recordings available (repeatedly valued).
