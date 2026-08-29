@@ -20,4 +20,4 @@ Feedback was strongly positive (8/8 "very satisfied", format 5/5). Most-requeste
 - [ ] **Public cloud differences**: short module on how EKS / AKS / GKE differ from vanilla k8s (builds on the LAB000 terraform labs).
 - [ ] **Optional capstone**: a short CKS-style challenge to tie the security labs together.
 
-Pacing (several attendees): it got hard to keep up after session 3. Consider grouping labs by level (beginner / medium / advanced) and/or two back-to-back sessions per level with a review gap, and keep the recordings available (repeatedly valued).
+Pacing: the **5 x 3h (slides + hands-on)** format and timing were rated highly and should stay. The only ask was more **review time** between sessions after session 3. Consider optional level grouping (beginner / medium / advanced) and/or a review gap, and keep the recordings available (repeatedly valued).
