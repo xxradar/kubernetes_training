@@ -1,6 +1,8 @@
 # Introduction to Kubernetes
 ## Fast track for network and security engineers
 
+> Component versions are tracked in [versions.md](versions.md).
+
 * [Setting up a K8s Cluster - Lab000](labs/lab000/README.md) `Beginner`
 * [Learning about pods - Lab010](labs/lab010/README.md) `Beginner`
 * [Learning about deployments and replicasets - Lab020](labs/lab020/README.md) `Beginner`
