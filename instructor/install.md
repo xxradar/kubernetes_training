@@ -25,6 +25,6 @@ aws ec2 run-instances \
   --instance-type t2.xlarge \
   --associate-public-ip-address \
   --user-data file://user-data.txt \
-  --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=30,VolumeType=gp3,DeleteOnTermination=true}' \
+  --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=50,VolumeType=gp3,DeleteOnTermination=true}' \
   --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=k8straining}]'
   ```
