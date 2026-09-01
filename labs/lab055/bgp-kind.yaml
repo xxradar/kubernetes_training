@@ -1,0 +1,13 @@
+# kind cluster for the BGP lab: default CNI and kube-proxy disabled (Cilium
+# replaces both), 1 control-plane + 2 workers so you see per-node PodCIDRs.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: bgp
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: none
+  podSubnet: "10.244.0.0/16"
+nodes:
+- role: control-plane
+- role: worker
+- role: worker

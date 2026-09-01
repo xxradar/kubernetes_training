@@ -1,0 +1,6 @@
+# FRR daemons: enable bgpd (off by default in the stock image) and zebra.
+bgpd=yes
+zebra=yes
+vtysh_enable=yes
+bgpd_options="   -A 127.0.0.1"
+zebra_options="  -A 127.0.0.1 -s 90000000"

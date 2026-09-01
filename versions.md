@@ -58,6 +58,8 @@ _Last reviewed: 2026-08._ Pending upgrades are tracked in [todo.md](todo.md) (no
 | `traefik/whoami` | latest | latest | LAB037 |
 | `curlimages/curl` | latest | latest | test clients |
 | `xxradar/hackon` | latest | latest | LAB075/LAB100 debug client |
+| `quay.io/frrouting/frr` | 10.2.1 | pinned | LAB055 (BGP router / NVA stand-in) |
+| `nicolaka/netshoot` | latest | latest | LAB055 client |
 
 ## Refreshing
 1. For **pinned** rows, check upstream for a newer release, bump the number in the listed file, and re-test that lab.
