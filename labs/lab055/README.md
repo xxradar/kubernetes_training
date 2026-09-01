@@ -2,6 +2,8 @@
 
 On a real network, an external router or NVA (a FortiGate, for example) peers **BGP** with the cluster: it **learns routes** to the pods and LoadBalancer IPs, sees **real pod source IPs** (because the nodes do not SNAT), and does the **perimeter NAT** itself on the way out. This lab reproduces that on a laptop with kind + Cilium's BGP control plane + an **FRR** router container standing in for the NVA.
 
+> **FRR** = **FRRouting** (Free Range Routing), an open-source Linux routing suite (a Quagga fork) that speaks BGP, OSPF, IS-IS, RIP, and more. Here it plays the external router/firewall.
+
 The design has four properties, and we verify each:
 
 - Cilium **advertises** PodCIDR and LoadBalancer IPs to the router over BGP.
