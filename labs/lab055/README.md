@@ -127,6 +127,9 @@ That single capture is the whole point: the node did not SNAT, and the **router*
 ## The same applies to a FortiGate NVA on a VM
 The BGP configuration and every behaviour above are identical with a FortiGate. The only difference is the L2 wiring: FRR here is a container on the `kind` docker network, while a FortiGate VM lives on a hypervisor network. To connect them you either bridge the FortiGate VM onto the node network, or run the cluster's nodes as real VMs on the same L2/VLAN as the FortiGate (the cleaner production option). On the FortiGate you configure a BGP neighbour per node (or dynamic neighbours), it learns the PodCIDR and LoadBalancer routes, applies policy to the **real pod IPs**, and does the egress SNAT, exactly as FRR did here.
 
+## Security note: the router can reach pods directly
+Advertising **PodCIDR** does more than let the router return egress traffic: it gives the router (and anything it routes for) an L3 route into **every pod IP**, on any port the pod listens on, bypassing Services. That is inherent to this design, with node SNAT off and the NVA doing the NAT, the NVA must be able to reach the pods for the return path. So treat it as two layers: **BGP gives reachability, policy gives control.** The NVA (FortiGate) becomes the inline enforcement point in front of the pods, and you still want a **default-deny NetworkPolicy** on the pods (LAB075) so that even L3-reachable pods only accept the sources and ports you explicitly allow.
+
 ## Cleanup
 ```
 docker rm -f frr
