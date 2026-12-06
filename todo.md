@@ -12,6 +12,14 @@
   - Rework LAB032 (probes) on top of it: drop the `/healthz` file and `/tmp/alive` file tricks and drive the probes through the app's real endpoints and toggle. Makes the probe demos cleaner and sequential.
   - Build it at the **end of the training**, so we fold in all the gotchas we hit along the way.
 
+## Supply-chain / image security lab (OWASP K8s Top 10 gap, K02)
+Our labs cover most of the OWASP Kubernetes Top 10; the clear gap is **K02 supply-chain** (also K10 outdated components, K09 component/CIS hardening are thin). Proposed small lab that closes K02 and reuses LAB090:
+- [ ] Stand up a **local registry** (e.g. `registry:2` or a kind-local registry) and push a sample image.
+- [ ] **Scan** the image with **Trivy** (`trivy image ...`), show a CVE finding, and the fix (bump base image).
+- [ ] **Sign** the image with **cosign** (keyless or key-based) and push the signature.
+- [ ] **Verify at admission**: a **Kyverno** policy (LAB090) that rejects unsigned images / images failing the policy, using an `ImageValidatingPolicy` (the `policies.kyverno.io` image-verification type) so only signed images run.
+- [ ] Frame it as the full chain: build -> scan -> sign -> admit, pairs with the custom-app and GitOps TODOs.
+
 ## Future topics (from Summer Camp 2026 feedback)
 Feedback was strongly positive (8/8 "very satisfied", format 5/5). Most-requested additions, roughly by demand:
 - [ ] **AI on Kubernetes** (requested most): running AI/LLM workloads on k8s and the security angles.
